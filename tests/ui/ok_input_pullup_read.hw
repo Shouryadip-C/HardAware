@@ -1,0 +1,4 @@
+target hawk_m0;
+gpio BTN { pin = PA2; mode = input_pullup; }
+gpio LED { pin = PC0; mode = output; }
+every 10ms { if BTN.read() == false { set LED; } else { clear LED; } }

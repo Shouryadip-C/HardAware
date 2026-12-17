@@ -1,0 +1,19 @@
+[0.000000] FLASH wait_states=0
+[0.000000] CLK APB1 div=1 -> 16000000 Hz
+[0.000000] CLK APB2 div=1 -> 16000000 Hz
+[0.000000] CLK SYSCLK src=HSI -> 16000000 Hz
+[0.000000] GATE GPIOCEN on
+[0.000000] GATE TIM0EN on
+[0.000000] PIN PC0 output
+[0.000000] TIM0 init psc=159 arr=24999 clk=16000000 Hz -> period 0.250000 s
+[0.000000] IRQ TIM0 enabled
+[0.000000] IRQ global enable
+[0.250000] TIM0 update
+[0.250000]   PIN PC0 toggle -> 1
+[0.500000] TIM0 update
+[0.500000]   PIN PC0 toggle -> 0
+[0.750000] TIM0 update
+[0.750000]   PIN PC0 toggle -> 1
+[1.000000] TIM0 update
+[1.000000]   PIN PC0 toggle -> 0
+[1.000000] END

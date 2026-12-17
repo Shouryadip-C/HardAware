@@ -1,0 +1,1 @@
+gpio LED { pin = PC0; mode = output; } //~ ERROR E101

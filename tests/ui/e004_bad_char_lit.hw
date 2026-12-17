@@ -1,0 +1,3 @@
+target hawk_m0;
+uart UART0 { tx = PA0; rx = PA1; baud = 9600; }
+on UART0.receive(b) { if b == '\q' { UART0.write(b); } } //~ ERROR E004

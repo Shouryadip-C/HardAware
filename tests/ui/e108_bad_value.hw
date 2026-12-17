@@ -1,0 +1,2 @@
+target hawk_m0;
+uart UART0 { tx = PA0; rx = PA1; baud = PA2; } //~ ERROR E108

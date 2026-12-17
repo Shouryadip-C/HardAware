@@ -1,0 +1,3 @@
+target hawk_m0;
+uart UART0 { tx = PA0; rx = PA1; baud = 9600; }
+every 1s { let x = UART0.read(); } //~ ERROR E605

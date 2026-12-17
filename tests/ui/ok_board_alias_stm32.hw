@@ -1,0 +1,5 @@
+target stm32f401re;
+clock { pll_src = hse; sysclk = 84MHz; apb1 = 42MHz; }
+gpio LED { pin = LD2; mode = output; }
+uart USART2 { tx = VCP_TX; rx = VCP_RX; baud = 115200; }
+every 500ms using TIM2 { toggle LED; }

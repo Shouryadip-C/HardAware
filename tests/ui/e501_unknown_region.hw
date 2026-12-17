@@ -1,0 +1,2 @@
+target hawk_m0;
+buffer b[16] in dram; //~ ERROR E501

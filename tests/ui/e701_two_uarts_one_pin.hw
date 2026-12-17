@@ -1,0 +1,4 @@
+target hawk_m0;
+uart UART0 { tx = auto; rx = PA1; baud = 9600; } //~ ERROR E701
+gpio A { pin = PA0; mode = output; }
+gpio B { pin = PB0; mode = output; }

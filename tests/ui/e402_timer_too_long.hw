@@ -1,0 +1,4 @@
+target hawk_m0;
+clock { sysclk = 80MHz; apb1 = 40MHz; }
+gpio A { pin = PA0; mode = output; }
+every 100s { toggle A; } //~ ERROR E402

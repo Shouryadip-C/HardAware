@@ -1,0 +1,3 @@
+target hawk_m0;
+gpio LED { pin = PC0; mode = output; }
+every 1s { toggle LDE; } //~ ERROR E603

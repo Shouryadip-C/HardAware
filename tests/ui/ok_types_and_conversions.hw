@@ -1,0 +1,11 @@
+target hawk_m0;
+uart UART0 { tx = PA0; rx = PA1; baud = 9600; }
+var n = 0;
+var last = 'x';
+var flag = false;
+on UART0.receive(b) {
+    let c = b + 1;
+    if c >= 'a' && c <= 'z' || !flag { UART0.write(c); } else if c == 0 { flag = true; } else { UART0.write(byte(n)); }
+    n = n - int(b) + -3;
+    last = b;
+}

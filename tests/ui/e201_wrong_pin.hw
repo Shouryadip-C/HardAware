@@ -1,0 +1,6 @@
+target hawk_m0;
+uart UART0 {
+    tx = PC3; //~ ERROR E201
+    rx = PA1;
+    baud = 115200;
+}

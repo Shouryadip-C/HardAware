@@ -1,0 +1,2 @@
+target hawk_m0;
+clock { ahb = 8MHz; } //~ ERROR E307

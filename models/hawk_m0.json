@@ -1,0 +1,74 @@
+{
+    "name": "hawk_m0",
+    "schema_version": 1,
+    "description": "HAWK-M0: fictional MCU. These tables ARE the truth.",
+
+    "pins": [ "PA0", "PA1", "PA2", "PA3", "PB0", "PB1", "PB2", "PB3", "PC0", "PC1", "PC2", "PC3" ],
+
+    "gpio_ports": {
+        "GPIOA": { "pins": [ "PA0", "PA1", "PA2", "PA3" ], "gate": "GPIOAEN" },
+        "GPIOB": { "pins": [ "PB0", "PB1", "PB2", "PB3" ], "gate": "GPIOBEN" },
+        "GPIOC": { "pins": [ "PC0", "PC1", "PC2", "PC3" ], "gate": "GPIOCEN" }
+    },
+    "gpio_modes": [ "output", "input", "input_pullup" ],
+
+    "clocks": {
+        "hsi": { "kind": "fixed", "hz": 16000000 },
+        "pll": { "kind": "pll", "inputs": [ "hsi" ], "reset": "hsi", "max_hz": 100000000,
+            "stages": [ { "name": "mul", "op": "mul", "range": [ 2, 25 ] },
+                { "name": "div", "op": "div", "range": [ 1, 8 ] } ] },
+        "sysclk": { "kind": "mux", "inputs": [ "hsi", "pll" ], "select_key": "sysclk_src",
+            "max_hz": 100000000, "reset": "hsi", "user": true },
+        "apb1": { "kind": "divider", "input": "sysclk", "set": [ 1, 2, 4, 8 ],
+            "max_hz": 50000000, "reset": 1, "timer_x2": true, "user": true },
+        "apb2": { "kind": "divider", "input": "sysclk", "set": [ 1, 2, 4, 8 ],
+            "max_hz": 100000000, "reset": 1, "timer_x2": true, "user": true }
+    },
+
+    "flash_clock": "sysclk",
+    "flash_wait_states": [ [ 40000000, 0 ], [ 80000000, 1 ], [ 100000000, 2 ] ],
+
+    "peripherals": {
+        "UART0": {
+            "kind": "uart", "clock": "apb1", "gate": "UART0EN",
+            "irqs": { "receive": "UART0_RX" },
+            "signals": {
+                "tx": { "required": true, "pins": { "PA0": 1, "PB0": 1 } },
+                "rx": { "required": true, "pins": { "PA1": 1, "PB1": 1 } }
+            },
+            "baud": { "divisor_min": 1, "divisor_max": 65535, "max_error_pct": 2.0 }
+        },
+        "UART1": {
+            "kind": "uart", "clock": "apb2", "gate": "UART1EN",
+            "irqs": { "receive": "UART1_RX" },
+            "signals": {
+                "tx": { "required": true, "pins": { "PA2": 2, "PC2": 2 } },
+                "rx": { "required": true, "pins": { "PA3": 2, "PB3": 2 } }
+            },
+            "baud": { "divisor_min": 1, "divisor_max": 65535, "max_error_pct": 2.0 }
+        },
+        "SPI0": {
+            "kind": "spi", "clock": "apb2", "gate": "SPI0EN",
+            "signals": {
+                "sclk": { "required": true, "pins": { "PB2": 3, "PC1": 3 } },
+                "mosi": { "required": true, "pins": { "PB3": 3, "PA2": 4 } },
+                "miso": { "required": true, "pins": { "PC2": 3, "PA3": 4 } },
+                "cs": { "required": true, "pins": { "PC3": 3, "PB1": 4 }, "software": true }
+            },
+            "prescalers": [ 2, 4, 8, 16, 32, 64, 128, 256 ]
+        },
+        "TIM0": { "kind": "timer", "clock": "apb1", "gate": "TIM0EN", "width": 16, "prescaler_bits": 16,
+            "irqs": { "update": "TIM0" } },
+        "TIM1": { "kind": "timer", "clock": "apb1", "gate": "TIM1EN", "width": 16, "prescaler_bits": 16,
+            "irqs": { "update": "TIM1" } }
+    },
+
+    "irqs": [ "TIM0", "TIM1", "UART0_RX", "UART1_RX" ],
+
+    "memory": [
+        { "name": "flash", "start": "0x00000000", "end": "0x0000FFFF", "perm": "rx" },
+        { "name": "sram", "start": "0x20000000", "end": "0x20003FFF", "perm": "rw", "reserved": 4096 },
+        { "name": "periph", "start": "0x40000000", "end": "0x4FFFFFFF", "perm": "rw", "device": true }
+    ],
+    "default_data_region": "sram"
+}

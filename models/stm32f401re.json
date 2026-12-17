@@ -1,0 +1,95 @@
+{
+    "name": "stm32f401re",
+    "schema_version": 1,
+    "description": "STM32F401RE subset on a Nucleo-F401RE.",
+
+    "pins": [ "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA12", "PA13", "PA14", "PA15",
+        "PB0", "PB1", "PB2", "PB3", "PB4", "PB5", "PB6", "PB7", "PB8", "PB9", "PB10", "PB12", "PB13", "PB14", "PB15",
+        "PC0", "PC1", "PC2", "PC3", "PC4", "PC5", "PC6", "PC7", "PC8", "PC9", "PC10", "PC11", "PC12", "PC13" ],
+    "pins_ref": "DS9716 Table 8 (LQFP64 pinout). PB11 is not bonded on LQFP64; PC14/PC15 are LSE pins on the Nucleo (left out).",
+
+    "gpio_ports": {
+        "GPIOA": { "gate": "GPIOAEN", "pins": [ "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA12", "PA13", "PA14", "PA15" ] },
+        "GPIOB": { "gate": "GPIOBEN", "pins": [ "PB0", "PB1", "PB2", "PB3", "PB4", "PB5", "PB6", "PB7", "PB8", "PB9", "PB10", "PB12", "PB13", "PB14", "PB15" ] },
+        "GPIOC": { "gate": "GPIOCEN", "pins": [ "PC0", "PC1", "PC2", "PC3", "PC4", "PC5", "PC6", "PC7", "PC8", "PC9", "PC10", "PC11", "PC12", "PC13" ] }
+    },
+    "gpio_modes": [ "output", "input", "input_pullup" ],
+
+    "clocks": {
+        "hsi": { "kind": "fixed", "hz": 16000000, "ref": "RM0368 6.2.2" },
+        "hse": { "kind": "fixed", "board": true, "ref": "UM1724 6.7.1 (8 MHz MCO from ST-LINK)" },
+        "pll": { "kind": "pll", "inputs": [ "hsi", "hse" ], "select_key": "pll_src", "reset": "hsi", "max_hz": 84000000,
+            "stages": [
+                { "name": "M", "op": "div", "range": [ 2, 63 ], "out_hz": [ 1000000, 2000000 ], "ref": "RM0368 6.3.2 PLLM; VCO input 1-2 MHz" },
+                { "name": "N", "op": "mul", "range": [ 192, 432 ], "out_hz": [ 192000000, 432000000 ], "ref": "RM0368 6.3.2 PLLN 192..432; VCO output 192-432 MHz." },
+                { "name": "P", "op": "div", "set": [ 2, 4, 6, 8 ], "ref": "RM0368 6.3.2 PLLP" } ],
+            "ref": "RM0368 6.3.2 RCC_PLLCFGR" },
+        "sysclk": { "kind": "mux", "inputs": [ "hsi", "hse", "pll" ], "select_key": "sysclk_src",
+            "max_hz": 84000000, "reset": "hsi", "user": true, "ref": "RM0368 6.2; DS9716 3.12" },
+        "ahb": { "kind": "divider", "input": "sysclk", "set": [ 1, 2, 4, 8, 16, 64, 128, 256, 512 ],
+            "max_hz": 84000000, "reset": 1, "user": true, "ref": "RM0368 6.3.3 HPRE" },
+        "apb1": { "kind": "divider", "input": "ahb", "set": [ 1, 2, 4, 8, 16 ],
+            "max_hz": 42000000, "reset": 1, "timer_x2": true, "user": true, "ref": "RM0368 6.3.3 PPRE1; DS9716 3.12 (42 MHz)" },
+        "apb2": { "kind": "divider", "input": "ahb", "set": [ 1, 2, 4, 8, 16 ],
+            "max_hz": 84000000, "reset": 1, "timer_x2": true, "user": true, "ref": "RM0368 6.3.3 PPRE2" }
+    },
+
+    "flash_clock": "ahb",
+    "flash_wait_states": [ [ 30000000, 0 ], [ 64000000, 1 ], [ 84000000, 2 ] ],
+    "flash_wait_states_ref": "RM0368 3.4 Table 5, 2.7-3.6 V.",
+
+    "peripherals": {
+        "USART1": {
+            "kind": "uart", "clock": "apb2", "gate": "USART1EN",
+            "irqs": { "receive": "USART1_RX" },
+            "signals": {
+                "tx": { "required": true, "pins": { "PA9": 7, "PB6": 7 } },
+                "rx": { "required": true, "pins": { "PA10": 7, "PB7": 7 } }
+            },
+            "baud": { "divisor_min": 16, "divisor_max": 65535, "max_error_pct": 2.0 },
+            "ref": "DS9716 Table 9 (AF7); RM0368 19.6.3 BRR with OVER8=0 = round(f/baud)"
+        },
+        "USART2": {
+            "kind": "uart", "clock": "apb1", "gate": "USART2EN",
+            "irqs": { "receive": "USART2_RX" },
+            "signals": {
+                "tx": { "required": true, "pins": { "PA2": 7 } },
+                "rx": { "required": true, "pins": { "PA3": 7 } }
+            },
+            "baud": { "divisor_min": 16, "divisor_max": 65535, "max_error_pct": 2.0 },
+            "ref": "DS9716 Table 9 (AF7); PD5/PD6 not on LQFP64"
+        },
+        "SPI1": {
+            "kind": "spi", "clock": "apb2", "gate": "SPI1EN",
+            "signals": {
+                "sclk": { "required": true, "pins": { "PA5": 5, "PB3": 5 } },
+                "miso": { "required": true, "pins": { "PA6": 5, "PB4": 5 } },
+                "mosi": { "required": true, "pins": { "PA7": 5, "PB5": 5 } },
+                "cs": { "required": true, "software": true, "any_pin": true }
+            },
+            "prescalers": [ 2, 4, 8, 16, 32, 64, 128, 256 ],
+            "ref": "DS9716 Table 9 (AF5); RM0368 20.5.1 BR[2:0]"
+        },
+        "TIM2": { "kind": "timer", "clock": "apb1", "gate": "TIM2EN", "width": 32, "prescaler_bits": 16,
+            "irqs": { "update": "TIM2" }, "ref": "RM0368 13 (TIM2/TIM5 are 32-bit)" },
+        "TIM3": { "kind": "timer", "clock": "apb1", "gate": "TIM3EN", "width": 16, "prescaler_bits": 16,
+            "irqs": { "update": "TIM3" }, "ref": "RM0368 13 (TIM3/TIM4 are 16-bit)" }
+    },
+
+    "irqs": [ "TIM2", "TIM3", "USART1_RX", "USART2_RX" ],
+
+    "memory": [
+        { "name": "flash", "start": "0x08000000", "end": "0x0807FFFF", "perm": "rx", "ref": "RM0368 2.3 memory map" },
+        { "name": "sram", "start": "0x20000000", "end": "0x20017FFF", "perm": "rw", "reserved": 8192, "ref": "RM0368 2.3; 8 KB kept for stack + runtime" },
+        { "name": "periph", "start": "0x40000000", "end": "0x5FFFFFFF", "perm": "rw", "device": true, "ref": "RM0368 2.3" }
+    ],
+    "default_data_region": "sram",
+
+    "board": {
+        "name": "nucleo_f401re",
+        "clocks": { "hse": { "hz": 8000000, "bypass": true, "ref": "UM1724 6.7.1: MCO from ST-LINK, HSE bypass (default solder bridges SB16/SB50)." } },
+        "aliases": { "LD2": "PA5", "B1": "PC13", "VCP_TX": "PA2", "VCP_RX": "PA3" },
+        "reserved": { "PA13": "SWDIO (ST-LINK)", "PA14": "SWCLK (ST-LINK)" },
+        "ref": "UM1724 6.4 (LD2), 6.5 (B1), 6.8 (VCP)"
+    }
+}

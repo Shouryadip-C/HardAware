@@ -1,0 +1,7 @@
+target hawk_m0;
+clock { sysclk = 80MHz; apb1 = auto; apb2 = auto; }
+gpio LED { pin = auto; mode = output; }
+uart UART1 { tx = auto; rx = auto; baud = 115200; }
+spi SPI0 { sclk = auto; mosi = auto; miso = auto; cs = auto; freq = 1MHz; }
+every 1ms { toggle LED; }
+every 10ms { SPI0.write(0x55); }

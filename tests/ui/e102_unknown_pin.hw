@@ -1,0 +1,2 @@
+target hawk_m0;
+uart UART0 { tx = PX99; rx = PA1; baud = 9600; } //~ ERROR E102

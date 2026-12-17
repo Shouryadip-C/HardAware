@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wec-club.example/hardaware/target.schema.json",
+  "title": "HardAware target model",
+  "description": "Static facts about one chip (+ optional board). Structure only; semantic rules are in `hardaware model-lint` (docs/model-schema.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "schema_version", "pins", "gpio_ports", "gpio_modes", "clocks", "flash_wait_states", "peripherals", "irqs", "memory", "default_data_region"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "schema_version": { "const": 1 },
+    "description": { "type": "string" },
+    "pins": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true, "description": "In solver preference order; index = solver id." },
+    "pins_ref": { "type": "string" },
+    "gpio_ports": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["pins", "gate"],
+        "properties": { "pins": { "type": "array", "items": { "$ref": "#/$defs/name" } }, "gate": { "$ref": "#/$defs/name" } }
+      }
+    },
+    "gpio_modes": { "type": "array", "items": { "enum": ["output", "input", "input_pullup"] } },
+    "clocks": { "type": "object", "additionalProperties": { "$ref": "#/$defs/clock" } },
+    "flash_clock": { "type": "string", "description": "Clock node the wait-state table is keyed by (default sysclk)." },
+    "flash_wait_states": { "type": "array", "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/hz" }, { "type": "integer", "minimum": 0 }], "items": false, "minItems": 2 } },
+    "flash_wait_states_ref": { "type": "string" },
+    "peripherals": { "type": "object", "additionalProperties": { "$ref": "#/$defs/peripheral" } },
+    "irqs": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "memory": { "type": "array", "items": { "$ref": "#/$defs/region" } },
+    "default_data_region": { "type": "string" },
+    "board": { "$ref": "#/$defs/board" }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "hz": { "type": "integer", "minimum": 1 },
+    "ref": { "type": "string", "description": "Document + section/table, e.g. 'RM0368 6.3.2'." },
+    "clock": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": { "kind": { "const": "fixed" }, "hz": { "$ref": "#/$defs/hz" }, "board": { "type": "boolean" }, "ref": { "$ref": "#/$defs/ref" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "inputs", "reset", "max_hz", "stages"],
+          "properties": { "kind": { "const": "pll" }, "inputs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                          "select_key": { "type": "string" }, "reset": { "type": "string" }, "max_hz": { "$ref": "#/$defs/hz" },
+                          "stages": { "type": "array", "items": { "$ref": "#/$defs/stage" }, "minItems": 1, "maxItems": 4 },
+                          "ref": { "$ref": "#/$defs/ref" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "inputs", "select_key", "max_hz", "reset"],
+          "properties": { "kind": { "const": "mux" }, "inputs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                          "select_key": { "type": "string" }, "max_hz": { "$ref": "#/$defs/hz" }, "reset": { "type": "string" },
+                          "user": { "type": "boolean" }, "ref": { "$ref": "#/$defs/ref" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "input", "set", "max_hz", "reset"],
+          "properties": { "kind": { "const": "divider" }, "input": { "type": "string" }, "set": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1 },
+                          "max_hz": { "$ref": "#/$defs/hz" }, "reset": { "type": "integer", "minimum": 1 }, "timer_x2": { "type": "boolean" },
+                          "user": { "type": "boolean" }, "ref": { "$ref": "#/$defs/ref" } } }
+      ]
+    },
+    "stage": {
+      "type": "object", "additionalProperties": false, "required": ["name", "op"],
+      "properties": {
+        "name": { "type": "string" }, "op": { "enum": ["mul", "div"] },
+        "range": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "items": false, "minItems": 2 },
+        "set": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1 },
+        "out_hz": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/hz" }, { "$ref": "#/$defs/hz" }], "items": false, "minItems": 2 },
+        "ref": { "$ref": "#/$defs/ref" }
+      },
+      "oneOf": [{ "required": ["range"] }, { "required": ["set"] }]
+    },
+    "signal": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "required": { "type": "boolean" },
+        "pins": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 15 }, "description": "pin -> AF number" },
+        "software": { "type": "boolean" }, "any_pin": { "type": "boolean" }
+      }
+    },
+    "peripheral": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "clock", "gate"],
+      "properties": {
+        "kind": { "enum": ["uart", "spi", "timer"] }, "clock": { "type": "string" }, "gate": { "$ref": "#/$defs/name" },
+        "irqs": { "type": "object", "additionalProperties": { "type": "string" } },
+        "signals": { "type": "object", "additionalProperties": { "$ref": "#/$defs/signal" } },
+        "baud": { "type": "object", "additionalProperties": false, "required": ["divisor_min", "divisor_max", "max_error_pct"],
+                  "properties": { "divisor_min": { "type": "integer", "minimum": 1 }, "divisor_max": { "type": "integer" }, "max_error_pct": { "type": "number", "exclusiveMinimum": 0 } } },
+        "prescalers": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "width": { "enum": [8, 16, 32] }, "prescaler_bits": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "ref": { "$ref": "#/$defs/ref" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "uart" } } }, "then": { "required": ["baud", "signals"] } },
+        { "if": { "properties": { "kind": { "const": "spi" } } }, "then": { "required": ["prescalers", "signals"] } },
+        { "if": { "properties": { "kind": { "const": "timer" } } }, "then": { "required": ["width", "prescaler_bits", "irqs"] } }
+      ]
+    },
+    "region": {
+      "type": "object", "additionalProperties": false, "required": ["name", "start", "end", "perm"],
+      "properties": {
+        "name": { "type": "string" }, "start": { "type": "string", "pattern": "^0x[0-9A-Fa-f]+$" }, "end": { "type": "string", "pattern": "^0x[0-9A-Fa-f]+$" },
+        "perm": { "enum": ["r", "rw", "rx", "rwx"] }, "reserved": { "type": "integer", "minimum": 0 }, "device": { "type": "boolean" },
+        "ref": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "board": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "clocks": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["hz"],
+                    "properties": { "hz": { "$ref": "#/$defs/hz" }, "bypass": { "type": "boolean" }, "ref": { "$ref": "#/$defs/ref" } } } },
+        "aliases": { "type": "object", "additionalProperties": { "type": "string" } },
+        "reserved": { "type": "object", "additionalProperties": { "type": "string" }, "description": "pin -> why it must not be used" },
+        "ref": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

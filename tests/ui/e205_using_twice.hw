@@ -1,0 +1,4 @@
+target hawk_m0;
+gpio A { pin = PA0; mode = output; }
+every 1ms using TIM0 { toggle A; }
+every 2ms using TIM0 { toggle A; } //~ ERROR E205

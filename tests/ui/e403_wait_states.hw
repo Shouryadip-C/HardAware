@@ -1,0 +1,2 @@
+target stm32f401re;
+clock { pll_src = hse; sysclk = 84MHz; apb1 = 42MHz; flash_wait_states = 1; } //~ ERROR E403

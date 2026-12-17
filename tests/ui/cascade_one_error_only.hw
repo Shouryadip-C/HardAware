@@ -1,0 +1,7 @@
+target hawk_m0;
+gpio LED { pin = PC0; mode = output; }
+every 1s {
+    let x = nope + 1; //~ ERROR E603
+    let y = x + 2;
+    if y == 3 { toggle LED; }
+}

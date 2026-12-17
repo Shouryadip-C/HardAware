@@ -1,0 +1,2 @@
+target hawk_m0;
+uart UART0 { tx = PA0; baud = 9600; } //~ ERROR E203

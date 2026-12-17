@@ -1,0 +1,5 @@
+[0.000000] FLASH wait_states=1
+[0.000000] CLK PLL src=HSI *5 /1
+[0.000000] CLK PLL locked -> 80000000 Hz
+[0.000000] CLK SYSCLK src=PLL -> 80000000 Hz
+[0.000000] FAULT: APB1 at 80000000 Hz exceeds its maximum 50000000 Hz

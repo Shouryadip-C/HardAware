@@ -1,0 +1,3 @@
+target hawk_m0;
+gpio BTN { pin = PA2; mode = input; }
+every 10ms { toggle BTN; } //~ ERROR E601

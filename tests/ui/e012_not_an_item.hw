@@ -1,0 +1,2 @@
+target hawk_m0;
+blink LED; //~ ERROR E012

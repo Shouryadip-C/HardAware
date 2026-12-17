@@ -1,0 +1,3 @@
+target hawk_m0;
+clock { sysclk = 80MHz; apb1 = 40MHz; }
+spi SPI0 { sclk = PB2; mosi = PB3; miso = PC2; cs = PC3; freq = 100kHz; } //~ ERROR E404

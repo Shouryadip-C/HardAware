@@ -1,0 +1,4 @@
+target hawk_m0;
+gpio LED { pin = PC0; mode = output; }
+var n = 0;
+every 1s { if n { toggle LED; } } //~ ERROR E606

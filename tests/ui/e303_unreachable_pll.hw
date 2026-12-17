@@ -1,0 +1,2 @@
+target hawk_m0;
+clock { sysclk = 99MHz; apb1 = 33MHz; apb2 = 33MHz; } //~ ERROR E303

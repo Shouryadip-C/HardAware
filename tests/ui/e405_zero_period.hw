@@ -1,0 +1,3 @@
+target hawk_m0;
+gpio A { pin = PA0; mode = output; }
+every 0ms { toggle A; } //~ ERROR E405

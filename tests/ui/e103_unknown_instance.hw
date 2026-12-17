@@ -1,0 +1,2 @@
+target hawk_m0;
+uart UART7 { tx = PA0; rx = PA1; baud = 9600; } //~ ERROR E103

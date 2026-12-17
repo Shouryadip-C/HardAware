@@ -1,0 +1,2 @@
+target hawk_m0;
+on SPI0.receive(b) { } //~ ERROR E607

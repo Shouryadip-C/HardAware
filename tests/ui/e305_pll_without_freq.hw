@@ -1,0 +1,2 @@
+target hawk_m0;
+clock { sysclk_src = pll; } //~ ERROR E305

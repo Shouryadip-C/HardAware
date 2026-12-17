@@ -1,0 +1,43 @@
+[0.000000] FLASH wait_states=1
+[0.000000] CLK APB1 div=2 -> 8000000 Hz
+[0.000000] CLK APB2 div=1 -> 16000000 Hz
+[0.000000] CLK PLL src=HSI *4 /1
+[0.000000] CLK PLL locked -> 64000000 Hz
+[0.000000] CLK SYSCLK src=PLL -> 64000000 Hz
+[0.000000] GATE GPIOAEN on
+[0.000000] GATE GPIOBEN on
+[0.000000] GATE GPIOCEN on
+[0.000000] GATE UART0EN on
+[0.000000] GATE SPI0EN on
+[0.000000] GATE TIM0EN on
+[0.000000] PIN PA0 af=1
+[0.000000] PIN PA1 af=1
+[0.000000] PIN PB2 af=3
+[0.000000] PIN PB3 af=3
+[0.000000] PIN PC2 af=3
+[0.000000] UART0 init divisor=278 -> 115108 baud
+[0.000000] SPI0 init prescaler=64 -> SCK 1000000 Hz, CS PC3
+[0.000000] TIM0 init psc=639 arr=19999 clk=64000000 Hz -> period 0.200000 s
+[0.000000] IRQ TIM0 enabled
+[0.000000] IRQ global enable
+[0.200000] TIM0 update
+[0.200000]   SPI0 xfer out 0x61 'a' in 0x00 (CS PC3 low)
+[0.200008]   SPI0 xfer out 0x00 in 0x61 'a' (CS PC3 low)
+[0.200016]   UART0 tx 0x61 'a'
+[0.400000] TIM0 update
+[0.400000]   SPI0 xfer out 0x62 'b' in 0x00 (CS PC3 low)
+[0.400008]   SPI0 xfer out 0x00 in 0x62 'b' (CS PC3 low)
+[0.400016]   UART0 tx 0x62 'b'
+[0.600000] TIM0 update
+[0.600000]   SPI0 xfer out 0x63 'c' in 0x00 (CS PC3 low)
+[0.600008]   SPI0 xfer out 0x00 in 0x63 'c' (CS PC3 low)
+[0.600016]   UART0 tx 0x63 'c'
+[0.800000] TIM0 update
+[0.800000]   SPI0 xfer out 0x64 'd' in 0x00 (CS PC3 low)
+[0.800008]   SPI0 xfer out 0x00 in 0x64 'd' (CS PC3 low)
+[0.800016]   UART0 tx 0x64 'd'
+[1.000000] TIM0 update
+[1.000000]   SPI0 xfer out 0x65 'e' in 0x00 (CS PC3 low)
+[1.000008]   SPI0 xfer out 0x00 in 0x65 'e' (CS PC3 low)
+[1.000016]   UART0 tx 0x65 'e'
+[1.000102] END

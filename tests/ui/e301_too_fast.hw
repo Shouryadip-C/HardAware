@@ -1,0 +1,2 @@
+target hawk_m0;
+clock { sysclk = 120MHz; } //~ ERROR E301

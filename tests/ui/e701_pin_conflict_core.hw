@@ -1,0 +1,5 @@
+target stm32f401re;
+gpio LED  { pin = PA5; mode = output; }
+gpio SENS { pin = PB3; mode = input; }
+spi SPI1  { sclk = auto; //~ ERROR E701
+            miso = PA6; mosi = PA7; cs = PA4; freq = 1MHz; }

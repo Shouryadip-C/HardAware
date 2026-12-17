@@ -1,0 +1,61 @@
+[0.000000] FLASH wait_states=1
+[0.000000] CLK APB1 div=2 -> 8000000 Hz
+[0.000000] CLK APB2 div=1 -> 16000000 Hz
+[0.000000] CLK PLL src=HSI *5 /1
+[0.000000] CLK PLL locked -> 80000000 Hz
+[0.000000] CLK SYSCLK src=PLL -> 80000000 Hz
+[0.000000] GATE GPIOCEN on
+[0.000000] GATE TIM0EN on
+[0.000000] GATE TIM1EN on
+[0.000000] PIN PC0 output
+[0.000000] PIN PC1 output
+[0.000000] TIM0 init psc=799 arr=9999 clk=80000000 Hz -> period 0.100000 s
+[0.000000] TIM1 init psc=7999 arr=9999 clk=80000000 Hz -> period 1.000000 s
+[0.000000] IRQ TIM0 enabled
+[0.000000] IRQ TIM1 enabled
+[0.000000] IRQ global enable
+[0.100000] TIM0 update
+[0.100000]   PIN PC0 toggle -> 1
+[0.200000] TIM0 update
+[0.200000]   PIN PC0 toggle -> 0
+[0.300000] TIM0 update
+[0.300000]   PIN PC0 toggle -> 1
+[0.400000] TIM0 update
+[0.400000]   PIN PC0 toggle -> 0
+[0.500000] TIM0 update
+[0.500000]   PIN PC0 toggle -> 1
+[0.600000] TIM0 update
+[0.600000]   PIN PC0 toggle -> 0
+[0.700000] TIM0 update
+[0.700000]   PIN PC0 toggle -> 1
+[0.800000] TIM0 update
+[0.800000]   PIN PC0 toggle -> 0
+[0.900000] TIM0 update
+[0.900000]   PIN PC0 toggle -> 1
+[1.000000] TIM0 update
+[1.000000]   PIN PC0 toggle -> 0
+[1.000000] TIM1 update
+[1.000000]   PIN PC1 toggle -> 1
+[1.100000] TIM0 update
+[1.100000]   PIN PC0 toggle -> 1
+[1.200000] TIM0 update
+[1.200000]   PIN PC0 toggle -> 0
+[1.300000] TIM0 update
+[1.300000]   PIN PC0 toggle -> 1
+[1.400000] TIM0 update
+[1.400000]   PIN PC0 toggle -> 0
+[1.500000] TIM0 update
+[1.500000]   PIN PC0 toggle -> 1
+[1.600000] TIM0 update
+[1.600000]   PIN PC0 toggle -> 0
+[1.700000] TIM0 update
+[1.700000]   PIN PC0 toggle -> 1
+[1.800000] TIM0 update
+[1.800000]   PIN PC0 toggle -> 0
+[1.900000] TIM0 update
+[1.900000]   PIN PC0 toggle -> 1
+[2.000000] TIM0 update
+[2.000000]   PIN PC0 toggle -> 0
+[2.000000] TIM1 update
+[2.000000]   PIN PC1 toggle -> 0
+[2.000000] END

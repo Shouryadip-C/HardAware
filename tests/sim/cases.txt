@@ -1,0 +1,10 @@
+# name             kind  source                                   stimulus                         until  exit
+blink              hw    examples/hawk/blink.hw                   -                                1s     0
+blink_echo         hw    examples/hawk/blink_echo.hw              examples/hawk/blink_echo.stim    2s     0
+button             hw    examples/hawk/button.hw                  examples/hawk/button.stim        300ms  0
+two_timers         hw    examples/hawk/two_timers.hw              -                                2s     0
+spi_loopback       hw    examples/hawk/spi_loopback.hw            -                                1s     0
+logger             hw    examples/hawk/logger.hw                  examples/hawk/logger.stim        500ms  0
+blink_by_hand      c     runtime/hawk/tests/blink_by_hand.c       -                                1s     0
+init_order_bug     c     runtime/hawk/tests/init_order_bug.c      -                                1s     2
+ungated_uart       c     runtime/hawk/tests/ungated_uart.c        -                                1s     2

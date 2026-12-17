@@ -1,0 +1,1 @@
+[0.000000] FAULT: UART0 used while its clock gate UART0EN is off

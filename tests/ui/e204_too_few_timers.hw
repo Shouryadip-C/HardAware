@@ -1,0 +1,5 @@
+target hawk_m0;
+gpio A { pin = PA0; mode = output; }
+every 1ms { toggle A; }
+every 2ms { toggle A; }
+every 3ms { toggle A; } //~ ERROR E204

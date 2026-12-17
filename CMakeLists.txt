@@ -18,3 +18,11 @@ target_link_libraries(hardaware PRIVATE hardaware_core)
 
 # Next dependencies, added when we need them (FetchContent):
 #   nlohmann_json
+
+enable_testing()
+add_executable(unit_tests tests/unit_tests.cpp)
+target_link_libraries(unit_tests PRIVATE hardaware_core)
+add_test(NAME unit COMMAND unit_tests)
+add_test(NAME ui COMMAND python3 scripts/ui_check.py --hardaware $<TARGET_FILE:hardaware>
+                         --models models tests/ui)
+add_test(NAME sim COMMAND ${CMAKE_COMMAND} -E env HARDAWARE=$<TARGET_FILE:hardaware> bash tests/sim/run.sh)
