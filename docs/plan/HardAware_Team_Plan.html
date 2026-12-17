@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HardAware Team Plan</title>
+<meta name="claude:search" content="A 16-week team plan for building the HardAware compiler in C++ for an STM32F446RE Nucleo board. It shows roles, a week-by-week roadmap with gates, frozen contracts, module owners and a filterable task board with tick boxes. Similar to a project roadmap or Gantt-style sprint plan.">
+<style>
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --surface-2: #efede7; --text: #1d1c1a; --muted: #6b6862;
+  --line: #dedbd3; --accent: #c2410c; --accent-soft: #fbe7dc;
+  --m1: #2563eb; --m2: #7c3aed; --j1: #0891b2; --j2: #16a34a; --j3: #d97706;
+  --gate: #c2410c; --code-bg: #f1efe9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141412; --surface: #1d1c1a; --surface-2: #26251f; --text: #ecebe6; --muted: #a19e96;
+    --line: #34322c; --accent: #fb923c; --accent-soft: #3a2418;
+    --m1: #60a5fa; --m2: #a78bfa; --j1: #22d3ee; --j2: #4ade80; --j3: #fbbf24;
+    --gate: #fb923c; --code-bg: #26251f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141412; --surface: #1d1c1a; --surface-2: #26251f; --text: #ecebe6; --muted: #a19e96;
+  --line: #34322c; --accent: #fb923c; --accent-soft: #3a2418;
+  --m1: #60a5fa; --m2: #a78bfa; --j1: #22d3ee; --j2: #4ade80; --j3: #fbbf24;
+  --gate: #fb923c; --code-bg: #26251f;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: 14px 16px; border-radius: 10px; overflow-x: auto; line-height: 1.5; margin: 0; }
+pre code { background: none; padding: 0; }
+a { color: var(--accent); }
+
+nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav .inner { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav a { flex: none; text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 999px; }
+nav a:hover { color: var(--text); background: var(--surface-2); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px 80px; }
+header { padding: 48px 0 28px; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; margin: 8px 0 14px; letter-spacing: -.02em; }
+.lead { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0; }
+.lead strong { color: var(--text); }
+
+.gates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+.gate { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.gate .g { font-weight: 700; color: var(--gate); font-size: 14px; }
+.gate .wk { font-size: 22px; font-weight: 700; margin: 2px 0 4px; }
+.gate p { margin: 0; font-size: 14px; color: var(--muted); }
+
+section { margin-top: 56px; }
+h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+
+/* team */
+.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.person { padding: 16px; border-top: 4px solid var(--c); }
+.person .tag { font-weight: 700; color: var(--c); }
+.person .role { font-weight: 600; margin: 2px 0 8px; }
+.person .name { border-bottom: 1px dashed var(--line); color: var(--muted); font-size: 13px; padding-bottom: 4px; margin-bottom: 10px; }
+.person p { margin: 0; font-size: 14px; color: var(--muted); }
+.note { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+/* timeline */
+.tl-wrap { overflow-x: auto; padding: 16px; }
+.tl { display: grid; grid-template-columns: 48px repeat(16, minmax(46px, 1fr)); min-width: 820px; row-gap: 8px; position: relative; }
+.tl .wkh { font-size: 12px; color: var(--muted); text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.tl .who { font-weight: 700; font-size: 14px; display: flex; align-items: center; color: var(--c); }
+.tl .bar { background: color-mix(in srgb, var(--c) 16%, var(--surface)); border-left: 3px solid var(--c);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; line-height: 1.3; margin: 0 2px; min-height: 44px; display: flex; align-items: center; }
+.tl .gline { grid-row: 1 / -1; border-right: 2px dashed var(--gate); pointer-events: none; position: relative; }
+.tl .gline span { position: absolute; top: -2px; right: -14px; background: var(--gate); color: var(--surface); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+.corpus { margin: 10px 16px 16px; font-size: 13px; color: var(--muted); }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; margin: 1px 2px 1px 0; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.box { padding: 18px 20px; }
+.box h3 { margin: 0 0 10px; font-size: 16px; }
+.box ul { margin: 0; padding-left: 20px; }
+.box li { margin: 4px 0; }
+.box li::marker { color: var(--accent); }
+.callout { background: var(--accent-soft); border-radius: 14px; padding: 16px 20px; margin-top: 16px; }
+.callout strong { color: var(--accent); }
+
+/* board */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.search { flex: 1 1 200px; min-width: 0; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; }
+.count { font-size: 13px; color: var(--muted); }
+.board td.id { font-weight: 700; white-space: nowrap; }
+.board tr.gate-row td { background: var(--accent-soft); font-weight: 600; }
+.board tr.done td:not(.chk) { opacity: .45; text-decoration: line-through; }
+.board .ref { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.board .ref code { font-size: 11px; }
+.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+.dw { color: var(--muted); }
+
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .gates { grid-template-columns: 1fr 1fr; }
+  .two { grid-template-columns: 1fr; }
+  .board thead { display: none; }
+  .board, .board tbody, .board tr, .board td { display: block; width: 100%; }
+  .board tr { border-bottom: 1px solid var(--line); padding: 12px 14px; position: relative; }
+  .board td { border: none; padding: 2px 0; }
+  .board td.chk { position: absolute; right: 12px; top: 12px; width: auto; }
+  .board td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stack, .stack tbody, .stack tr, .stack td { display: block; width: 100%; }
+  .stack thead { display: none; }
+  .stack tr { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+  .stack td { border: none; padding: 2px 0; }
+  .stack td:first-child { font-weight: 700; }
+}
+</style>
+</head>
+<body>
+<nav><div class="inner">
+  <a href="#team">Team</a><a href="#roadmap">Roadmap</a><a href="#contracts">Contracts</a><a href="#done">Done means</a>
+  <a href="#modules">Modules</a><a href="#rhythm">Rhythm</a><a href="#decisions">Decisions</a><a href="#board">Task board</a>
+</div></nav>
+<main>
+<header>
+  <div class="eyebrow">WEC Club · HardAware</div>
+  <h1>Team plan</h1>
+  <p class="lead">We build the official <strong>HardAware compiler in C++</strong> over <strong>16 weeks</strong> with 2 mentors and 2–3 juniors. A complete Rust reference already works end to end. It is our <strong>test oracle</strong>, not the deliverable. Real-hardware target: <strong>STM32F446RE on a Nucleo-F446RE</strong> (RM0390, DS10693, UM1724); the virtual target stays HAWK-M0.</p>
+  <div class="gates">
+    <div class="gate"><div class="g">G0</div><div class="wk">Week 2</div><p>Contracts frozen, everyone has run the reference</p></div>
+    <div class="gate"><div class="g">G1</div><div class="wk">Week 8</div><p>HAWK-M0 end to end in C++, UI ≥ 52/60</p></div>
+    <div class="gate"><div class="g">G2</div><div class="wk">Week 13</div><p>Solver in C++, firmware runs on the Nucleo-F446RE, UI 60/60</p></div>
+    <div class="gate"><div class="g">G3</div><div class="wk">Week 16</div><p>Evaluation, report, rehearsed demo</p></div>
+  </div>
+</header>
+
+<section id="team">
+  <h2>Team and roles</h2>
+  <p class="sub">Each person owns one track; mentors own the critical path. WIP limit: 1 task per junior, 2 per mentor. Every task has a backup person.</p>
+  <div class="team">
+    <div class="card person" style="--c:var(--m1)"><div class="tag">M1</div><div class="role">Compiler lead</div><div class="name">name: ______</div><p>Language spec, C++ core types, parser expressions and recovery, clocks, type checker, solver</p></div>
+    <div class="card person" style="--c:var(--m2)"><div class="tag">M2</div><div class="role">Embedded lead</div><div class="name">name: ______</div><p>Model schema, runtime API, simulator, IR and C codegen, STM32 runtime, board, Renode</p></div>
+    <div class="card person" style="--c:var(--j1)"><div class="tag">J1</div><div class="role">Front end</div><div class="name">name: ______</div><p>Lexer, parser declarations, name resolution, pin and memory checks, report, CLI</p></div>
+    <div class="card person" style="--c:var(--j2)"><div class="tag">J2</div><div class="role">Rules and solver</div><div class="name">name: ______</div><p>Model loader, timing math, timers, wait states, z3 runner, fallback solver, STM32 pin facts</p></div>
+    <div class="card person" style="--c:var(--j3)"><div class="tag">J3</div><div class="role">Embedded</div><div class="name">name: ______</div><p>Simulator pieces, runtime tests, header generator, STM32 clock and register facts, board</p></div>
+  </div>
+  <p class="note"><strong>Only 2 juniors?</strong> Drop J3. M2 takes the simulator and header tasks, J2 takes the STM32 clock and board fact sheets, and Renode moves to the cut list.</p>
+</section>
+
+<section id="roadmap">
+  <h2>Roadmap</h2>
+  <p class="sub">What each person works on, week by week. Dashed lines are the gates. The board comes up in week 9 using firmware from the Rust reference, so hardware work never waits on the C++ compiler.</p>
+  <div class="card">
+    <div class="tl-wrap"><div class="tl" id="tl"></div></div>
+    <p class="corpus">All juniors, weeks 3–13: log <strong>2 bug-corpus candidates per week</strong> (real STM32 configuration bugs from forums, out-of-scope ones included).</p>
+  </div>
+</section>
+
+<section id="contracts">
+  <h2>How we stay in sync: frozen contracts</h2>
+  <p class="sub">Anything one track needs from another is fixed in a contract at G0. After that, a contract changes only through a PR <strong>both mentors</strong> approve. C1–C6 are language-neutral and already work in the Rust reference, so the C++ team has a working test bench from day 1.</p>
+  <div class="card tbl-wrap"><table class="stack">
+    <thead><tr><th>#</th><th>Contract</th><th>Files</th><th>Owner</th><th>Who depends on it</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td>Language: grammar, types, semantics</td><td><code>docs/language.md</code></td><td><span class="pill" style="--c:var(--m1)">M1</span></td><td>everyone writing .hw programs</td></tr>
+      <tr><td>C2</td><td>Target model schema + both chip models</td><td><code>models/hawk_m0.json</code>, <code>models/stm32f446re.json</code>, <code>models/schema/</code></td><td><span class="pill" style="--c:var(--m2)">M2</span></td><td>model loader, checks, solver, STM32 track</td></tr>
+      <tr><td>C3</td><td>Runtime API</td><td><code>runtime/include/hw_runtime.h</code></td><td><span class="pill" style="--c:var(--m2)">M2</span></td><td>C codegen and both runtimes</td></tr>
+      <tr><td>C4</td><td>Diagnostics: format + error codes</td><td><code>docs/errors.md</code>, <code>codes.def</code></td><td><span class="pill" style="--c:var(--m1)">M1</span></td><td>every check; the test runner reads them</td></tr>
+      <tr><td>C5</td><td>Test formats</td><td><code>tests/ui/*.hw</code>, <code>tests/sim/</code></td><td><span class="pill" style="--c:var(--m2)">M2</span></td><td>everyone: these define "done"</td></tr>
+      <tr><td>C6</td><td>CLI, exit codes, output files</td><td>spec §3.2</td><td><span class="pill" style="--c:var(--m1)">M1</span></td><td>scripts, CI, evaluation</td></tr>
+      <tr><td>C7</td><td>C++ internal headers</td><td><code>include/hardaware/{ast,hir,ir}.hpp</code></td><td><span class="pill" style="--c:var(--m1)">M1</span></td><td>every C++ module</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">A junior starts every task with three things: <strong>the header</strong> to implement, <strong>the Rust function</strong> to compare against afterwards, and <strong>the failing tests</strong> that must turn green.</p>
+</section>
+
+<section id="done">
+  <h2>What "done" means</h2>
+  <p class="sub">The C++ compiler is done when three shared checks pass against it. The <strong>UI score (x/60)</strong> is our progress meter: it starts at 0/60 on the skeleton, and we report it at every stand-up.</p>
+  <pre><code>python3 scripts/ui_check.py --hardaware build/hardaware   # same error, same line, 60 programs
+HARDAWARE=build/hardaware tests/sim/run.sh                # simulator golden traces
+scripts/compare_compilers.sh build/hardaware              # same generated C as the reference</code></pre>
+  <div class="two" style="margin-top:16px">
+    <div class="card box"><h3>The Rust reference is for</h3><ul>
+      <li><strong>Oracle:</strong> when outputs differ, the diff shows who has the bug</li>
+      <li><strong>Answer key:</strong> mentors point task cards at exact functions</li>
+      <li><strong>Board bring-up</strong> in week 9, independent of C++ progress</li>
+      <li><strong>Demo backup</strong> if the C++ build breaks on stage</li>
+    </ul></div>
+    <div class="card box"><h3>Rule for juniors</h3><ul>
+      <li>Read the spec and the tests first</li>
+      <li>Write your own version</li>
+      <li><em>Then</em> compare with the reference</li>
+      <li>Write one difference you found in your teach-back</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="modules">
+  <h2>Module ownership (C++ repo)</h2>
+  <p class="sub">One module per pipeline phase. The owner merges changes to it; anyone else opens a PR and asks the owner to review.</p>
+  <div class="card tbl-wrap"><table class="stack" id="modules-t">
+    <thead><tr><th>Module</th><th>Builds</th><th>Reviews</th><th>Rust reference</th><th>Acceptance test</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+<section id="rhythm">
+  <h2>Weekly rhythm and PR rules</h2>
+  <div class="two">
+    <div class="card tbl-wrap"><table>
+      <thead><tr><th>When</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Monday</strong> · 20 min</td><td>Pick tasks from the board; respect WIP limits and dependencies</td></tr>
+        <tr><td><strong>Mid-week</strong></td><td>Async stand-up in the group: done / doing / blocked + UI score</td></tr>
+        <tr><td><strong>Friday</strong> · 45 min</td><td>Demo + explain-back: each merged PR is presented by someone other than its author</td></tr>
+        <tr><td><strong>Every 2 weeks</strong> · 1.5 h</td><td>Kata: a small change to the real code on a throwaway branch</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card box"><h3>PRs</h3><ul>
+      <li>Branch <code>p2-04-lexer-numbers</code>, title <code>[P2-04] lexer: numbers</code></li>
+      <li>Description: what, spec section, how to read it, plus a <strong>Reference diff</strong> line (what you did differently from the Rust version, and why)</li>
+      <li>1 review (2 for solve, clocks, check, runtimes); CI green; the UI score must not go down</li>
+      <li>Mentor-level tasks: a junior writes a ½-page teach-back in <code>docs/learning/</code></li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="decisions">
+  <h2>Decisions and open checks</h2>
+  <div class="two">
+    <div class="card box"><h3>Decided</h3><ul>
+      <li>Official compiler in <strong>C++20</strong>: CMake, nlohmann/json, CLI11, <code>std::format</code></li>
+      <li>Z3 runs as a <strong>subprocess</strong>, not linked</li>
+      <li>Start from <code>cpp-skeleton/</code>: core types, CMake and test hooks are ready</li>
+      <li>14 spec changes found while building the reference are adopted at G0 (see <code>FINAL_PLAN.md</code> §4)</li>
+      <li>Board bring-up uses reference-compiled firmware first</li>
+      <li>Real target is <strong>STM32F446RE / Nucleo-F446RE</strong>, not F401RE. The compiler has no chip code, so the change lands in the model, the STM32 runtime and 5 UI tests (P1-09, P1-10, P7-05)</li>
+      <li>v1 clock ceiling: <strong>168 MHz, no over-drive</strong> (VOS scale 1). 180 MHz needs PWR over-drive, which is a runtime ABI (C3) change and goes on the cut list</li>
+    </ul></div>
+    <div class="card box"><h3>Before G0</h3><ul>
+      <li>Buy <strong>2 × Nucleo-F446RE</strong> before week 9</li>
+      <li>Fill in names and the start date</li>
+      <li>Put the <strong>Rust reference</strong> (sources, <code>examples/</code>, <code>eval/</code>, <code>compare_compilers.sh</code>, <code>FINAL_PLAN.md</code>) where everyone can reach it. The official repo has none of it, and 6 of 9 sim cases need <code>examples/hawk/</code></li>
+      <li>Toolchain: <code>std::format</code> needs GCC ≥ 13 or Clang ≥ 17 with libc++. Ubuntu 22.04's GCC 11 cannot build the skeleton. Pick a fixed compiler or switch to {fmt}</li>
+      <li><s>Confirm the F446 clock limits</s>: checked against RM0390 Rev 6 and DS10693 Rev 10 (M 2–63, VCO in 1–2 MHz, <strong>N 50–432</strong>, VCO out 100–432 MHz, PLLR 2–7, VOS resets to Scale 1, 168 MHz without over-drive, 0–5 WS). Facts with sections are in <code>STM32_docs/README.md</code></li>
+      <li>Add <strong>UM1724</strong> (Nucleo-64 user manual) to <code>STM32_docs/</code>: P7-03 needs it for the solder bridges, LD2, B1 and the VCP</li>
+      <li>Check the Nucleo's HSE bypass solder bridges (SB16/SB50, MCO from ST-LINK) on <em>our</em> board revision</li>
+      <li>Renode: find out whether any F446 platform exists (most Renode STM32F4 support targets the F407). If none works, fall back to board + simulator</li>
+    </ul></div>
+  </div>
+  <div class="callout"><strong>Cut order if we fall behind:</strong> 180 MHz over-drive → Renode CI → peer-rated diagnostic study → CubeMX comparison → SPI on the board → <code>--no-solver</code> fallback. <strong>Never cut:</strong> the solver with explained conflicts, the bug-corpus evaluation, HAWK end to end.</div>
+</section>
+
+<section id="board">
+  <h2>Task board</h2>
+  <p class="sub">Every task with its owner, weeks and test-based "done when". Tick boxes are saved in your own browser only. IDs match the long task cards in <code>02_HardAware_Phases_and_Tasks.md</code>; the same list is in <code>tasks.csv</code>.</p>
+  <div class="controls" id="filters"></div>
+  <div class="card tbl-wrap"><table class="board">
+    <thead><tr><th></th><th>ID</th><th>Task</th><th>Owner</th><th>With</th><th>Wk</th><th>Depends</th><th>Done when</th></tr></thead>
+    <tbody id="board-body"></tbody>
+  </table></div>
+</section>
+
+<footer>HardAware · WEC Club · generated from <code>docs/plan/tasks.csv</code> and <code>FINAL_PLAN.md</code> in the reference repo; corrected for STM32F446RE.</footer>
+</main>
+
+<script>
+const TASKS = [{"id": "P0-01", "title": "Official repo from cpp-skeleton/: CMake, CI (build + unit + ui + sim), branch protection", "owner": "M1", "with": "M2", "weeks": "1", "size": "S", "depends": "-", "reference": "cpp-skeleton/, scripts/ci.sh", "done_when": "CI green on the skeleton; ui test reports 0/60 (the progress meter)"}, {"id": "P0-02", "title": "CONTRIBUTING.md: branch names, PR template, review rules, task IDs", "owner": "J2", "with": "M1", "weeks": "1", "size": "S", "depends": "P0-01", "reference": "docs/plan/02 \u00a73", "done_when": "merged; every later PR uses the template"}, {"id": "P0-03", "title": "scripts/check-env.sh on every laptop; fix missing tools", "owner": "J3", "with": "M2", "weeks": "1", "size": "S", "depends": "-", "reference": "scripts/check-env.sh", "done_when": "everyone's table has no MISSING rows"}, {"id": "P0-04", "title": "C++ refresher sprint: std::variant/visit, std::optional, RAII, move, CMake targets", "owner": "all", "with": "M1", "weeks": "1", "size": "M", "depends": "-", "reference": "docs/cpp-port.md \u00a73", "done_when": "each junior finishes the 6 mini-exercises in cpp-port.md \u00a76"}, {"id": "P0-05", "title": "Run the reference end to end (blink_echo -> sim; PA5 conflict) and write a 1-page 'what each stage printed'", "owner": "J1,J2,J3", "with": "M1", "weeks": "1", "size": "S", "depends": "-", "reference": "README.md quickstart", "done_when": "teach-back in docs/learning/P0-05-<name>.md"}, {"id": "P0-06", "title": "Glossary + clock-tree and pin-mux pictures", "owner": "J2", "with": "M2", "weeks": "1", "size": "S", "depends": "-", "reference": "docs/plan/01 \u00a72", "done_when": "docs/learning/glossary.md merged"}, {"id": "P1-01", "title": "Freeze C1 language (docs/language.md): review every delta in FINAL_PLAN \u00a74", "owner": "M1", "with": "all", "weeks": "2", "size": "M", "depends": "-", "reference": "docs/language.md", "done_when": "G0 sign-off by both mentors"}, {"id": "P1-02", "title": "Test-first: each junior writes 8 invalid + 3 valid .hw programs WITHOUT looking at tests/ui, then diff with tests/ui and merge the new ones", "owner": "J1,J2,J3", "with": "M1", "weeks": "2", "size": "M", "depends": "P1-01", "reference": "tests/ui/", "done_when": "union of both suites passes on the Rust reference"}, {"id": "P1-03", "title": "Freeze C2 model schema + adopt models/*.json", "owner": "M2", "with": "J2", "weeks": "2", "size": "S", "depends": "-", "reference": "models/schema/, docs/model-schema.md", "done_when": "schema + lint pass on both models"}, {"id": "P1-09", "title": "Port the STM32 model to models/stm32f446re.json: RM0390 PLL (N 50-432, VCO out 100-432 MHz), max 168 MHz (no over-drive), APB1 45 / APB2 90 MHz, WS table 0-5, 128 KB SRAM, board nucleo_f446re; drop stm32f401re.json", "owner": "M2", "with": "J2", "weeks": "2", "size": "M", "depends": "P1-03", "reference": "models/stm32f401re.json (starting point), RM0390, DS10693", "done_when": "model-lint passes on the Rust reference; every number has a ref; items still marked VERIFY go to P7-01/P7-02"}, {"id": "P1-10", "title": "Retarget the 5 STM32 UI tests to stm32f446re and recompute their numbers (e304 VCO range, e403 wait states, e206, e701, ok_board_alias)", "owner": "J1", "with": "M1", "weeks": "2", "size": "S", "depends": "P1-09", "reference": "tests/ui/e206_swd_pin.hw, e304_vco_range.hw, e403_wait_states.hw, e701_pin_conflict_core.hw, ok_board_alias_stm32.hw", "done_when": "all 60 UI tests pass on the Rust reference with the F446 model"}, {"id": "P1-04", "title": "Freeze C3 runtime ABI (hw_runtime.h) and C5 test formats", "owner": "M2", "with": "J3", "weeks": "2", "size": "S", "depends": "-", "reference": "runtime/include/hw_runtime.h, docs/runtime-abi.md", "done_when": "header copied unchanged into official repo"}, {"id": "P1-05", "title": "Freeze C4 diagnostics: format + code registry (codes.def)", "owner": "M1", "with": "J1", "weeks": "2", "size": "S", "depends": "-", "reference": "src/diag.rs, docs/errors.md", "done_when": "render() unit test passes in C++"}, {"id": "P1-06", "title": "Z3 spike replay: run the 3 scripts, flip one line sat<->unsat, read --emit smt of blink_echo", "owner": "J2", "with": "M1", "weeks": "2", "size": "S", "depends": "-", "reference": "hardaware check --emit smt", "done_when": "docs/learning/z3-spike.md"}, {"id": "P1-07", "title": "Renode spike: install, run a prebuilt F446 ELF, capture USART2", "owner": "J3", "with": "M2", "weeks": "2", "size": "M", "depends": "P0-03", "reference": "runtime/stm32f446/", "done_when": "an F446 (or close F4) .repl that boots our ELF, or fallback chosen"}, {"id": "P1-08", "title": "Core C++ types: ast.hpp, hir.hpp, ir.hpp declarations (no logic)", "owner": "M1", "with": "-", "weeks": "2", "size": "M", "depends": "P1-01", "reference": "src/ast.rs, src/sema.rs, src/ir.rs", "done_when": "compiles; reviewed by M2"}, {"id": "P2-03", "title": "Lexer core: punctuation, two-char ops, describe()", "owner": "J1", "with": "M1", "weeks": "3", "size": "M", "depends": "P1-08", "reference": "src/lexer.rs", "done_when": "lexer table tests for punct pass"}, {"id": "P2-04", "title": "Lexer numbers + units + E002/E003", "owner": "J1", "with": "M1", "weeks": "3", "size": "M", "depends": "P2-03", "reference": "src/lexer.rs lex_number", "done_when": "all number rows of the Rust table pass"}, {"id": "P2-05", "title": "Lexer CHAR literals + E004", "owner": "J1", "with": "M1", "weeks": "4", "size": "S", "depends": "P2-03", "reference": "src/lexer.rs lex_char", "done_when": "char rows pass; ui e001/e002/e004 pass"}, {"id": "P2-06", "title": "Port the Rust lexer test table (>= 60 cases) to C++ unit tests \u2014 write BEFORE P2-04", "owner": "J2", "with": "J1", "weeks": "3", "size": "S", "depends": "-", "reference": "src/lexer.rs tests", "done_when": "table in tests/unit_tests.cpp"}, {"id": "P2-08", "title": "Parser: items + declarations + recovery helpers", "owner": "J1", "with": "M1", "weeks": "4", "size": "M", "depends": "P2-05", "reference": "src/parser.rs program/item/prop_list", "done_when": "--emit ast matches the Rust reference on all examples"}, {"id": "P2-09", "title": "Parser: statements + expression precedence levels", "owner": "M1", "with": "J1 (shadow)", "weeks": "4", "size": "M", "depends": "P2-08", "reference": "src/parser.rs stmt/expr", "done_when": "precedence + E014 tests pass"}, {"id": "P2-10", "title": "Parser error recovery (sync sets, missing ';')", "owner": "M1", "with": "J1 (shadow)", "weeks": "5", "size": "M", "depends": "P2-09", "reference": "src/parser.rs sync_*", "done_when": "ui e010/e012/e013/e014 pass"}, {"id": "P2-11", "title": "--emit tokens/ast printers identical to the reference", "owner": "J1", "with": "-", "weeks": "5", "size": "S", "depends": "P2-08", "reference": "src/ast.rs print", "done_when": "diff vs Rust output empty for examples/"}, {"id": "P3-01", "title": "Adopt runtime/hawk into official repo; read it with the 'How to read' guide", "owner": "J3", "with": "M2", "weeks": "3", "size": "S", "depends": "P1-04", "reference": "runtime/hawk/hawk_runtime.c", "done_when": "teach-back on the event loop"}, {"id": "P3-04", "title": "Re-implement GPIO + gate functions in a scratch copy, diff with reference", "owner": "J3", "with": "M2", "weeks": "3", "size": "S", "depends": "P3-01", "reference": "hawk_runtime.c gpio section", "done_when": "golden traces still pass with J3's version"}, {"id": "P3-06", "title": "Timers + x2 rule + overrun: write 3 new golden traces by hand first", "owner": "J3", "with": "M2", "weeks": "4", "size": "M", "depends": "P3-01", "reference": "hawk_runtime.c timers", "done_when": "new cases in tests/sim/cases.txt pass"}, {"id": "P3-09", "title": "Hand-written C runtime tests (one per ABI function)", "owner": "J3", "with": "M2", "weeks": "5", "size": "M", "depends": "P3-04", "reference": "runtime/hawk/tests/", "done_when": "each ABI function covered; cases.txt updated"}, {"id": "P4-01", "title": "Model loader (nlohmann_json) + lint", "owner": "J2", "with": "M1", "weeks": "3-4", "size": "M", "depends": "P1-03", "reference": "src/model.rs", "done_when": "model-lint output matches reference on both models"}, {"id": "P4-03", "title": "Resolve: symbol table, names, properties, did-you-mean (E101-E108, E307)", "owner": "J1", "with": "M1", "weeks": "5-6", "size": "M", "depends": "P2-08, P4-01", "reference": "src/sema.rs", "done_when": "ui e1xx + e307 pass"}, {"id": "P4-04", "title": "Did-you-mean (Levenshtein <= 2)", "owner": "J2", "with": "-", "weeks": "4", "size": "S", "depends": "-", "reference": "src/sema.rs edit_distance", "done_when": "unit tests ported"}, {"id": "P4-05", "title": "Pin checks + resource table (E201-E206)", "owner": "J1", "with": "M1", "weeks": "6", "size": "M", "depends": "P4-03", "reference": "src/sema.rs periph/pin_conflicts", "done_when": "ui e2xx pass"}, {"id": "P4-06", "title": "Clock reachability + witnesses (ClockInfo)", "owner": "M1", "with": "J2 (shadow)", "weeks": "5-6", "size": "L", "depends": "P4-01", "reference": "src/clocks.rs", "done_when": "STM32F446 168 MHz-from-HSE witness test = [4,168,2] (M,N,P; confirm with the reference after P1-09)"}, {"id": "P4-07", "title": "Clock checks E301-E305", "owner": "M1", "with": "J2", "weeks": "6", "size": "M", "depends": "P4-06", "reference": "src/clocks.rs analyze", "done_when": "ui e30x pass"}, {"id": "P4-08", "title": "UART divisor/error + SPI prescaler math", "owner": "J2", "with": "-", "weeks": "5", "size": "S", "depends": "-", "reference": "src/timing.rs", "done_when": "timing unit tests ported"}, {"id": "P4-09", "title": "Timer psc/arr rule + E402 + allocation", "owner": "J2", "with": "M1", "weeks": "6", "size": "M", "depends": "P4-08", "reference": "src/timing.rs timer_regs, src/check.rs", "done_when": "ui e402/e204/e205 pass"}, {"id": "P4-10", "title": "Flash WS + E403", "owner": "J2", "with": "-", "weeks": "6", "size": "S", "depends": "P4-07", "reference": "src/check.rs", "done_when": "ui e403 passes"}, {"id": "P4-11", "title": "Memory E501-E504", "owner": "J1", "with": "-", "weeks": "6", "size": "S", "depends": "P4-03", "reference": "src/sema.rs memory", "done_when": "ui e50x pass"}, {"id": "P4-12", "title": "Type checker + handler lowering (E601-E607)", "owner": "M1", "with": "J1 (shadow)", "weeks": "7", "size": "L", "depends": "P4-03, P1-08", "reference": "src/types.rs", "done_when": "ui e60x + cascade test pass"}, {"id": "P5-02", "title": "Fixed-value analysis -> ResolvedConfig", "owner": "M2", "with": "J2", "weeks": "7", "size": "M", "depends": "P4-07, P4-09", "reference": "src/check.rs", "done_when": "report.txt identical to reference on fixed examples"}, {"id": "P5-03", "title": "Init-op lowering in phase order", "owner": "M2", "with": "J3", "weeks": "7", "size": "S", "depends": "P5-02", "reference": "src/ir.rs lower_init", "done_when": "IMP-03 order test passes"}, {"id": "P5-04", "title": "Target header generator", "owner": "J3", "with": "M2", "weeks": "7", "size": "S", "depends": "P4-01", "reference": "src/target_header.rs", "done_when": "generated headers byte-identical to runtime/hawk/hw_target_hawk_m0.h and runtime/stm32f446/hw_target_stm32f446re.h"}, {"id": "P5-06", "title": "C emitter", "owner": "M2", "with": "J3", "weeks": "8", "size": "L", "depends": "P5-03, P4-12", "reference": "src/codegen_c.rs", "done_when": "compare_compilers.sh: fixed-value examples identical"}, {"id": "P5-08", "title": "Text + JSON report", "owner": "J1", "with": "-", "weeks": "8", "size": "M", "depends": "P5-02", "reference": "src/report.rs", "done_when": "report diff empty"}, {"id": "P5-09", "title": "CLI with CLI11: build/check/model-lint/explain/target-header, exit codes", "owner": "J1", "with": "M1", "weeks": "8", "size": "M", "depends": "P5-06", "reference": "src/main.rs", "done_when": "scripts/ui_check.py and tests/sim/run.sh pass with the C++ binary"}, {"id": "G1", "title": "GATE G1 (week 8): HAWK end to end in C++ for fixed-value programs", "owner": "M1+M2", "with": "all", "weeks": "8", "size": "-", "depends": "P5-*", "reference": "-", "done_when": "sim tests pass with HARDAWARE=<c++>; ui >= 52/60 (all but solver)"}, {"id": "P6-01", "title": "SMT-LIB builder + --emit smt", "owner": "M1", "with": "J2", "weeks": "8", "size": "M", "depends": "P4-07", "reference": "src/solve.rs Enc", "done_when": "--emit smt equals the reference for all examples"}, {"id": "P6-02", "title": "S-expression parser + z3 output parser", "owner": "J2", "with": "-", "weeks": "8", "size": "S", "depends": "-", "reference": "src/solve.rs parse_sx", "done_when": "unit test ported"}, {"id": "P6-03", "title": "z3 subprocess runner: temp file, -T timeout, E703", "owner": "J2", "with": "M1", "weeks": "9", "size": "S", "depends": "P6-02", "reference": "src/solve.rs run_z3", "done_when": "missing-z3 case gives E703 exit 4"}, {"id": "P6-04", "title": "Encode pins + distinct + named requirements", "owner": "M1", "with": "J2 (shadow)", "weeks": "9", "size": "M", "depends": "P6-01", "reference": "src/solve.rs encode (pins)", "done_when": "ui e701 pass"}, {"id": "P6-05", "title": "Encode clocks + feasibility tables + timers", "owner": "M1", "with": "-", "weeks": "9-10", "size": "L", "depends": "P6-04", "reference": "src/solve.rs encode", "done_when": "ui e702 + auto examples pass"}, {"id": "P6-08", "title": "Unsat core -> diagnostic", "owner": "M1", "with": "J2", "weeks": "10", "size": "M", "depends": "P6-05", "reference": "src/solve.rs core_diagnostic", "done_when": "PA5 demo text matches"}, {"id": "P6-09", "title": "Lexicographic objectives (spec 8.5)", "owner": "M1", "with": "-", "weeks": "10", "size": "M", "depends": "P6-05", "reference": "src/solve.rs objectives", "done_when": "compare_compilers.sh all identical"}, {"id": "P6-10", "title": "Backtracking fallback --no-solver (NOT in reference: real new work)", "owner": "J2", "with": "M1", "weeks": "11-12", "size": "M", "depends": "P6-05", "reference": "spec \u00a78.8", "done_when": "fallback == z3 on every auto example (differential)"}, {"id": "P6-13", "title": "Solver benchmark; re-measure the all-auto STM32 case on the F446 model (bigger PLL N range, 6 WS rows) and fix it", "owner": "J2", "with": "M1", "weeks": "12", "size": "S", "depends": "P6-09", "reference": "FINAL_PLAN \u00a78", "done_when": "< 2 s on scratch stress test"}, {"id": "P7-01", "title": "Fact sheet: AF table (USART1/2, SPI1, TIM2/3) with DS10693 refs \u2014 do it BLIND, then diff with models/stm32f446re.json", "owner": "J2", "with": "M2", "weeks": "3-4", "size": "M", "depends": "-", "reference": "models/stm32f446re.json", "done_when": "every disagreement resolved against the PDF"}, {"id": "P7-02", "title": "Fact sheet: clock tree (incl. PLLR, VOS scales, over-drive limits), WS, memory, gates, IRQs, register addresses (RM0390)", "owner": "J3", "with": "M2", "weeks": "4-5", "size": "M", "depends": "-", "reference": "stm32f446_regs.h, model", "done_when": "every VERIFY item in FINAL_PLAN \u00a75 and P1-09 ticked"}, {"id": "P7-03", "title": "Nucleo-F446RE board facts (UM1724): HSE bypass/SBs on OUR board revision, LD2, B1, VCP", "owner": "J3", "with": "M2", "weeks": "5", "size": "S", "depends": "-", "reference": "model board section", "done_when": "photo of the board's solder bridges in docs/"}, {"id": "P7-05", "title": "Port runtime/stm32f401 to runtime/stm32f446: regs (RM0390), linker script (512K flash / 128K SRAM), startup vector table, PLLCFGR write keeps PLLR valid (2..7), flash WS up to 5, Makefile + flash target", "owner": "M2", "with": "J3", "weeks": "5-6", "size": "M", "depends": "P1-09, P7-02", "reference": "runtime/stm32f401/", "done_when": "builds with arm-none-eabi-gcc -Werror; hw_target_stm32f446re.h regenerated by the reference"}, {"id": "P7-07", "title": "Board bring-up with REFERENCE-compiled blink_ld2 (decoupled from C++ progress)", "owner": "M2", "with": "J3", "weeks": "9", "size": "M", "depends": "P7-05", "reference": "runtime/stm32f446/Makefile", "done_when": "LD2 blinks at 1 Hz"}, {"id": "P7-08", "title": "Clocks on silicon: vcp_echo at 168 MHz from HSE (APB1 42 MHz, APB2 84 MHz); check baud on a terminal", "owner": "M2", "with": "J3 (shadow)", "weeks": "9-10", "size": "L", "depends": "P7-07", "reference": "stm32_runtime.c clocks", "done_when": "echo works at 115200"}, {"id": "P7-10", "title": "USART + TIM + SPI on the board (spi_loopback with jumper PB5-PB4)", "owner": "J3", "with": "M2", "weeks": "10-11", "size": "M", "depends": "P7-08", "reference": "stm32_runtime.c", "done_when": "all three examples behave as their header comment says"}, {"id": "P7-15", "title": "Renode platform + Robot test for vcp_echo", "owner": "J3", "with": "M2", "weeks": "11-12", "size": "M", "depends": "P1-07", "reference": "runtime/stm32f446/renode/ (to create)", "done_when": "runs in CI"}, {"id": "P7-16", "title": "Compare our init sequence with a CubeMX project", "owner": "J2", "with": "-", "weeks": "11", "size": "S", "depends": "P7-08", "reference": "-", "done_when": "differences written down"}, {"id": "G2", "title": "GATE G2 (week 13): C++-compiled blink/echo/SPI run on the Nucleo-F446RE; PA5 conflict gives E701", "owner": "M1+M2", "with": "all", "weeks": "13", "size": "-", "depends": "P6-*, P7-*", "reference": "-", "done_when": "checklist in FINAL_PLAN \u00a77"}, {"id": "P8-02", "title": "Bug-corpus quota: 2 candidates/week/junior into eval/candidates.csv (keep out-of-scope ones)", "owner": "J1,J2,J3", "with": "M1", "weeks": "3-13", "size": "S/wk", "depends": "-", "reference": "eval/README.md", "done_when": "~30 accepted bugs by week 13"}, {"id": "P8-04", "title": "Write accepted bugs as prog.hw + expected.json", "owner": "J1,J2,J3", "with": "-", "weeks": "4-13", "size": "S each", "depends": "P8-02", "reference": "eval/bugs/B000-template", "done_when": "run_all.py classifies each"}, {"id": "P9-01", "title": "eval/scripts/run_all.py over the corpus", "owner": "J1", "with": "M1", "weeks": "14", "size": "M", "depends": "P8-04", "reference": "report.json (--report json)", "done_when": "results CSV"}, {"id": "P9-09", "title": "Differential Rust vs C++ on corpus + examples", "owner": "J2", "with": "M1", "weeks": "14", "size": "S", "depends": "G2", "reference": "scripts/compare_compilers.sh", "done_when": "0 differences (or each one explained)"}, {"id": "P9-05", "title": "Diagnostic-quality rater study (0-3 rubric)", "owner": "J3", "with": "M2", "weeks": "14-15", "size": "M", "depends": "P8-04", "reference": "docs/plan/01 \u00a712.3", "done_when": "scores + kappa"}, {"id": "P10-02", "title": "Report: problem, language, models, checks, solver, codegen, evaluation, threats", "owner": "M1+M2", "with": "all", "weeks": "15-16", "size": "L", "depends": "P9-*", "reference": "-", "done_when": "submitted"}, {"id": "P10-03", "title": "Demo script + 2 rehearsals (reference compiler = backup if C++ breaks on stage)", "owner": "J1", "with": "all", "weeks": "16", "size": "S", "depends": "G2", "reference": "README.md demo", "done_when": "rehearsed twice"}];
+const TIMELINE = {"M1": [[1, 1, "Repo + CI"], [2, 2, "Contracts, core types"], [3, 6, "Parser exprs + recovery, clocks"], [7, 7, "Type checker"], [8, 12, "Solver: encoding, cores, objectives"], [13, 13, "G2"], [14, 16, "Eval, report, demo"]], "M2": [[1, 1, "Boards, env"], [2, 2, "Model + ABI contracts, F446 model"], [3, 4, "Simulator, reviews"], [5, 6, "Port STM32 runtime to F446"], [7, 8, "Check, IR, C codegen"], [9, 13, "Nucleo bring-up, then C++ firmware"], [14, 16, "Eval, report, demo"]], "J1": [[1, 2, "C++ refresher, test-first .hw"], [3, 5, "Lexer + parser"], [6, 7, "Resolve, pins, memory"], [8, 9, "Report + CLI"], [10, 13, "Printers, bug corpus"], [14, 16, "Eval script, demo"]], "J2": [[1, 2, "Refresher, Z3 spike"], [3, 4, "Model loader, AF facts"], [5, 7, "Timing, timers, wait states"], [8, 10, "S-expr, z3 runner"], [11, 13, "Fallback solver, benchmark"], [14, 16, "Rust vs C++ diff"]], "J3": [[1, 2, "Env, Renode spike"], [3, 5, "Simulator pieces, clock facts"], [6, 8, "Runtime tests, header gen"], [9, 13, "Board: USART, TIM, SPI, Renode"], [14, 16, "Rater study"]]};
+const COLORS = { M1: "var(--m1)", M2: "var(--m2)", J1: "var(--j1)", J2: "var(--j2)", J3: "var(--j3)" };
+const GATES = [[2, "G0"], [8, "G1"], [13, "G2"], [16, "G3"]];
+
+function el(tag, attrs = {}, html = "") {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "style") e.style.cssText = v; else e.setAttribute(k, v);
+  }
+  if (html) e.innerHTML = html;
+  return e;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const people = s => esc(s).replace(/\b(M1|M2|J1|J2|J3)\b/g, m => `<span class="pill" style="--c:${COLORS[m]}">${m}</span>`);
+
+// ---- timeline
+(function () {
+  const tl = document.getElementById("tl");
+  tl.appendChild(el("div", { style: "grid-row:1;grid-column:1" }));
+  for (let w = 1; w <= 16; w++) tl.appendChild(el("div", { class: "wkh", style: `grid-row:1;grid-column:${w + 1}` }, "wk " + w));
+  Object.entries(TIMELINE).forEach(([who, bars], i) => {
+    const row = i + 2;
+    tl.appendChild(el("div", { class: "who", style: `grid-row:${row};grid-column:1;--c:${COLORS[who]}` }, who));
+    bars.forEach(([a, b, label]) => tl.appendChild(
+      el("div", { class: "bar", style: `grid-row:${row};grid-column:${a + 1} / ${b + 2};--c:${COLORS[who]}`, title: `${who}, weeks ${a}–${b}: ${label}` }, esc(label))));
+  });
+  const rows = Object.keys(TIMELINE).length + 1;
+  GATES.forEach(([w, g]) => tl.appendChild(el("div", { class: "gline", style: `grid-row:1 / ${rows + 1};grid-column:${w + 1}` }, `<span>${g}</span>`)));
+})();
+
+// ---- modules
+(function () {
+  const rows = [
+    ["source, diag", "M1 (done in skeleton)", "M2", "source.rs, diag.rs", "unit tests"],
+    ["lexer", "J1", "M1", "lexer.rs", "lexer table + UI e00x"],
+    ["parser, AST printer", "J1 + M1", "M1 / J1", "parser.rs, ast.rs", "--emit ast diff, UI e01x"],
+    ["model + lint", "J2", "M2", "model.rs", "model-lint diff"],
+    ["resolve: names, pins, memory", "J1", "M1", "sema.rs", "UI e1xx, e2xx, e5xx"],
+    ["clocks", "M1", "J2", "clocks.rs", "witness tests, UI e30x"],
+    ["timing math", "J2", "M1", "timing.rs", "unit tests, UI e40x"],
+    ["types", "M1", "J1", "types.rs", "UI e60x"],
+    ["check (fixed analysis)", "M2", "M1", "check.rs", "report diff"],
+    ["IR, C codegen", "M2", "M1", "ir.rs, codegen_c.rs", "compare_compilers.sh"],
+    ["target header", "J3", "M2", "target_header.rs", "byte-identical headers"],
+    ["solve", "M1 + J2", "M2", "solve.rs", "UI e70x, auto examples"],
+    ["report, CLI", "J1", "M1", "report.rs, main.rs", "all scripts on the C++ binary"],
+    ["runtime/hawk (C)", "M2 + J3", "M1", "runtime/hawk/", "tests/sim/run.sh"],
+    ["runtime/stm32f446 (C)", "M2 + J3", "M1", "runtime/stm32f446/", "board checklist"],
+  ];
+  const tb = document.querySelector("#modules-t tbody");
+  rows.forEach(r => tb.appendChild(el("tr", {}, `<td>${esc(r[0])}</td><td>${people(r[1])}</td><td>${people(r[2])}</td><td><code>${esc(r[3])}</code></td><td>${esc(r[4])}</td>`)));
+})();
+
+// ---- task board
+(function () {
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem("hw-done") || "{}"); } catch (e) {}
+  const save = () => { try { localStorage.setItem("hw-done", JSON.stringify(done)); } catch (e) {} };
+  let who = "All", q = "";
+  const filters = document.getElementById("filters");
+  const search = el("input", { class: "search", type: "search", placeholder: "Search tasks…", "aria-label": "Search tasks" });
+  const count = el("span", { class: "count" });
+  ["All", "M1", "M2", "J1", "J2", "J3"].forEach(w => {
+    const b = el("button", { class: "chip", "aria-pressed": w === who ? "true" : "false" }, w);
+    b.onclick = () => { who = w; filters.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.textContent === w)); render(); };
+    filters.appendChild(b);
+  });
+  filters.appendChild(search);
+  filters.appendChild(count);
+  search.oninput = () => { q = search.value.toLowerCase(); render(); };
+  const body = document.getElementById("board-body");
+  function render() {
+    body.innerHTML = "";
+    let n = 0;
+    TASKS.forEach(t => {
+      const involved = (t.owner + " " + t.with).includes(who) || t.owner.includes("all");
+      if (who !== "All" && !involved) return;
+      if (q && !(t.id + " " + t.title + " " + t.done_when + " " + t.reference).toLowerCase().includes(q)) return;
+      n++;
+      const isGate = t.id.startsWith("G");
+      const tr = el("tr", { class: (isGate ? "gate-row " : "") + (done[t.id] ? "done" : "") });
+      const ref = t.reference && t.reference !== "-" ? `<div class="ref">ref: <code>${esc(t.reference)}</code></div>` : "";
+      tr.innerHTML = `<td class="chk"><input type="checkbox" aria-label="done ${esc(t.id)}" ${done[t.id] ? "checked" : ""}></td>
+        <td class="id">${esc(t.id)}</td>
+        <td>${esc(t.title)}${ref}</td>
+        <td data-l="Owner">${people(t.owner)}</td>
+        <td data-l="With">${people(t.with)}</td>
+        <td data-l="Week">${esc(t.weeks)}</td>
+        <td data-l="Depends">${esc(t.depends)}</td>
+        <td data-l="Done when" class="dw">${esc(t.done_when)}</td>`;
+      tr.querySelector("input").onchange = e => { done[t.id] = e.target.checked; save(); tr.classList.toggle("done", e.target.checked); };
+      body.appendChild(tr);
+    });
+    count.textContent = `${n} of ${TASKS.length} tasks`;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

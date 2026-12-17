@@ -27,6 +27,8 @@ CMakeFiles
 CMakeScripts
 Testing
 Makefile
+# Hand-written firmware Makefiles are source, not CMake output
+!runtime/**/Makefile
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json
@@ -66,3 +68,6 @@ build/*.obj
 *.out
 *.app
 
+
+# Vendor datasheets and manuals: download them from the links in STM32_docs/README.md
+STM32_docs/*.pdf
